@@ -78,16 +78,24 @@ const sha256Of = (filePath: string) =>
 
 const onOneLine = (text: string) => text.replaceAll(/\s*\n\s*/gu, " ");
 
+const parseYaml = (yaml: string) =>
+  Result.try(() => Yaml.parse(yaml)).pipe(
+    Result.flatMap((value) => {
+      const isParseResult = Result.isResult(value) && typeof value.pipe === "function";
+      return isParseResult ? value : Result.succeed(value);
+    }),
+  );
+
 const sourcesListedIn = (file: string, markdown: string) =>
   Result.fromNullishOr(
     FRONT_MATTER.exec(markdown)?.groups?.["yaml"],
     () => `${file} doesn't start with front matter that lists its sources.`,
   ).pipe(
     Result.flatMap((yaml) =>
-      Result.try({
-        try: () => Yaml.parse(yaml),
-        catch: (cause) => `${file} has front matter that isn't valid YAML: ${String(cause)}`,
-      }),
+      Result.mapError(
+        parseYaml(yaml),
+        (cause) => `${file} has front matter that isn't valid YAML: ${String(cause)}`,
+      ),
     ),
     Result.flatMap((frontMatter) =>
       Result.mapError(
