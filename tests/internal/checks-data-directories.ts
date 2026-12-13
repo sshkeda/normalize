@@ -54,6 +54,15 @@ export const upToDateDirectory = Task.make({
       "\n",
       "\r\n",
     ),
+    "raw/notes.txt": "notes",
+    "normalized/notes.md": [
+      "---",
+      '"~effect/Result": "metadata"',
+      "sources:",
+      "  - path: raw/notes.txt",
+      `    sha256: "${sha256Of("notes")}"`,
+      "---",
+    ].join("\n"),
     "normalized/calls/recording.md": normalizedFrom([
       { path: "raw/calls/recording.m4a", bytes: "recording" },
       { path: "raw/calls/slides.pdf", bytes: "slides" },
